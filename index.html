@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="A little something for Rania">
+  <meta property="og:description" content="Three little surprises, picked just for you.">
+  <title>A little something for Rania</title>
+  <style>
+    :root { color-scheme: dark; --bg:#000; --panel:#050505; --line:#27272a; --muted:#85858b; --text:#f4f4f5; --soft:#c6c6ca; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100svh; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; }
+    button { color:inherit; font:inherit }
+    .topbar { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(20px,5vw,72px); }
+    .wordmark { font:12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; color:#b9b9bf; text-transform:uppercase }
+    .actions { display:flex; gap:10px; align-items:center }
+    .control { border:1px solid var(--line); background:transparent; padding:9px 12px; font:11px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.04em; cursor:pointer; transition:border-color .15s,color .15s }
+    .control:hover { border-color:#666; color:white }
+    main { width:min(920px,calc(100% - 40px)); margin:0 auto; padding:clamp(62px,11vh,120px) 0 70px; }
+    .eyebrow { margin:0 0 22px; color:var(--muted); font:11px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.11em; text-transform:uppercase }
+    h1 { margin:0; font-size:clamp(34px,6vw,58px); line-height:1.04; font-weight:500; letter-spacing:-.055em }
+    .intro { max-width:460px; margin:19px 0 0; color:#a1a1aa; font-size:15px; line-height:1.6 }
+    .gift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:56px }
+    .gift { min-height:190px; border:1px solid var(--line); background:var(--panel); text-align:left; padding:18px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; transition:border-color .15s,background .15s; }
+    .gift:hover:not(:disabled) { border-color:#777; background:#090909 }
+    .gift:focus-visible,.control:focus-visible { outline:1px solid #ddd; outline-offset:3px }
+    .gift:disabled { cursor:default; opacity:.72 }
+    .gift-no { color:#777; font:11px ui-monospace,SFMono-Regular,Menlo,monospace }
+    .gift-art { align-self:center; position:relative; width:42px; height:34px; margin:5px 0 8px; border:1px solid #777; border-top:0; }
+    .gift-art:before { content:""; position:absolute; height:7px; left:-4px; right:-4px; top:-7px; border:1px solid #777; }
+    .gift-art:after { content:""; position:absolute; height:34px; width:1px; left:50%; top:-7px; background:#777 }
+    .gift-label { display:flex; justify-content:space-between; align-items:center; color:#c9c9ce; font-size:13px }
+    .receipt { margin-top:22px; padding-top:15px; border-top:1px solid var(--line); color:#777; font:11px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .receipt span { display:block }
+    .note { margin-top:20px; color:#626269; font:10px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.03em }
+    .screen { position:fixed; inset:0; z-index:5; background:#000; display:none; align-items:center; justify-content:center; padding:24px; }
+    .screen.visible { display:flex }
+    .message { width:min(520px,100%); text-align:center; }
+    .message .eyebrow { margin-bottom:20px }
+    .message h2 { font-size:clamp(26px,5vw,42px); letter-spacing:-.045em; font-weight:500; margin:0; line-height:1.15 }
+    .sub { color:#92929a; margin:14px 0 0; font-size:15px }
+    .loader { width:min(260px,75vw); margin:34px auto 0; text-align:left }
+    .load-copy { height:16px; color:#a1a1aa; font:11px ui-monospace,SFMono-Regular,Menlo,monospace }
+    .track { height:2px; background:#27272a; margin-top:12px }
+    .bar { height:100%; width:0; background:#d4d4d8; transition:width .35s linear }
+    .percent { margin-top:9px; color:#777; text-align:right; font:10px ui-monospace,SFMono-Regular,Menlo,monospace }
+    .reveal { width:min(660px,100%); text-align:center }
+    .photo-wrap { width:min(100%,560px); margin:0 auto 28px; border:1px solid var(--line); min-height:180px; display:grid; place-items:center; background:#050505; overflow:hidden }
+    .photo-wrap img { display:block; width:100%; max-height:58vh; object-fit:contain }
+    .fallback { display:none; padding:24px; color:#898991; font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace }
+    .reveal h2 { font-size:clamp(28px,5vw,42px); font-weight:500; letter-spacing:-.045em; margin:0 0 22px }
+    .back { padding:11px 18px }
+    @media (max-width:620px) { .topbar { height:58px; padding:0 18px } .actions { gap:6px } .control { padding:8px 9px; font-size:10px } .gift-grid { grid-template-columns:1fr; gap:9px; margin-top:36px } .gift { min-height:112px; padding:14px; flex-direction:row; align-items:center } .gift-art { margin:0 10px; flex:0 0 42px } .gift-label { flex:1 } main { padding-top:64px } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark">A small occasion</div>
+    <div class="actions"><button class="control" id="audioToggle" type="button" aria-label="Toggle background music">BGM / MUTED</button><button class="control" id="reset" type="button">Replay / reset state</button></div>
+  </header>
+  <main>
+    <p class="eyebrow">A gift for Rania&nbsp; · &nbsp;01—03</p>
+    <h1>Pick your present.</h1>
+    <p class="intro">Three little boxes, one very special occasion. Open them in whatever order feels right.</p>
+    <section class="gift-grid" aria-label="Three gift boxes">
+      <button class="gift" data-box="a" type="button"><span class="gift-no">BOX 01</span><span class="gift-art" aria-hidden="true"></span><span class="gift-label">A little something <span>↗</span></span></button>
+      <button class="gift" data-box="b" type="button"><span class="gift-no">BOX 02</span><span class="gift-art" aria-hidden="true"></span><span class="gift-label">A little something <span>↗</span></span></button>
+      <button class="gift" data-box="c" type="button"><span class="gift-no">BOX 03</span><span class="gift-art" aria-hidden="true"></span><span class="gift-label">A little something <span>↗</span></span></button>
+    </section>
+    <div class="receipt" id="receipt" aria-live="polite">No presents opened yet.</div>
+    <p class="note">TAKE YOUR TIME. THE BOXES AREN'T GOING ANYWHERE.</p>
+  </main>
+  <section class="screen" id="messageScreen" aria-live="polite"><div class="message"><p class="eyebrow">A small update</p><h2 id="messageTitle"></h2><p class="sub" id="messageSub"></p></div></section>
+  <section class="screen" id="loadingScreen" aria-live="polite"><div class="message"><p class="eyebrow">PREPARING YOUR GIFT</p><h2 id="loadingTitle">please wait...</h2><div class="loader"><div class="load-copy" id="loadCopy">please wait...</div><div class="track"><div class="bar" id="bar"></div></div><div class="percent" id="percent">0%</div></div></div></section>
+  <section class="screen" id="revealScreen"><div class="reveal"><p class="eyebrow">JUST FOR YOU</p><div class="photo-wrap"><img id="revealImage" src="./343460.jpg" alt="Your surprise for Rania"><div class="fallback" id="fallback">The surprise image isn't here yet.<br>Place <strong>343460.jpg</strong> beside this page to reveal it.</div></div><h2>End of the show</h2><button class="control back" id="back" type="button">← Go back</button></div></section>
+  <audio id="music" src="./background.mp3" loop preload="none"></audio>
+  <script>
+    (() => {
+      const KEY = 'rania-gift-state-v1';
+      const empty = () => ({ order: [], receipts: {}, complete: false });
+      let state = empty();
+      try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && Array.isArray(saved.order)) state = { order: saved.order.filter(x => ['a','b','c'].includes(x)).slice(0,3), receipts: saved.receipts || {}, complete: !!saved.complete }; } catch (_) {}
+      const boxes = [...document.querySelectorAll('.gift')];
+      const receipt = document.getElementById('receipt');
+      const music = document.getElementById('music');
+      const toggle = document.getElementById('audioToggle');
+      let audioOn = false, audioStarted = false, sequenceRunning = false;
+      const screens = ['messageScreen','loadingScreen','revealScreen'].map(id => document.getElementById(id));
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+      function fmt(iso) { return new Date(iso).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}); }
+      function render() {
+        boxes.forEach(b => { const opened = state.order.includes(b.dataset.box); b.disabled = opened || state.complete; b.querySelector('.gift-label').innerHTML = opened ? 'Opened <span>✓</span>' : 'A little something <span>↗</span>'; });
+        receipt.innerHTML = state.order.length ? state.order.map((id,i) => `<span>OPENED ${String(i+1).padStart(2,'0')} · BOX ${id.toUpperCase()} · ${fmt(state.receipts[id])}</span>`).join('') : 'No presents opened yet.';
+      }
+      function hideScreens() { screens.forEach(s => s.classList.remove('visible')); }
+      function showMessage(title, sub='') { document.getElementById('messageTitle').textContent = title; document.getElementById('messageSub').textContent = sub; hideScreens(); document.getElementById('messageScreen').classList.add('visible'); setTimeout(() => document.getElementById('messageScreen').classList.remove('visible'), 2100); }
+      function setAudio(on, fade=false) {
+        audioOn = on; toggle.textContent = on ? 'BGM / ON' : 'BGM / MUTED'; toggle.setAttribute('aria-pressed', String(on));
+        if (!on) { music.pause(); return; }
+        music.volume = fade ? 0 : (state.complete ? .12 : .32); music.play().then(() => { audioStarted = true; if (fade) { let v=0; const t=setInterval(() => { v=Math.min(.32,v+.02); music.volume=state.complete ? .12 : v; if(v>=.32) clearInterval(t); },90); } }).catch(() => {});
+      }
+      function beginThird() {
+        sequenceRunning = true; hideScreens(); const screen=document.getElementById('loadingScreen'); screen.classList.add('visible');
+        const stages=[['please wait...',8,500],['be patient.',29,750],['still wrapping...',57,850],["Don't be in a rush, dummy.",78,950],["Don't be in a rush, dummy.",99,850]];
+        const copy=document.getElementById('loadCopy'), title=document.getElementById('loadingTitle'), bar=document.getElementById('bar'), pct=document.getElementById('percent');
+        let i=0;
+        function next(){ if(i>=stages.length){ setTimeout(()=>{ state.complete=true; save(); render(); music.volume=.12; screen.classList.remove('visible'); document.getElementById('revealScreen').classList.add('visible'); },1500); return; }
+          const [txt,n,delay]=stages[i++]; copy.textContent=txt; title.textContent=txt; bar.style.width=n+'%'; pct.textContent=n+'%'; setTimeout(next,delay);
+        } next();
+      }
+      boxes.forEach(box => box.addEventListener('click', () => {
+        if (!audioStarted && audioOn) setAudio(true,true);
+        const id=box.dataset.box; if(state.order.includes(id)||state.complete||sequenceRunning)return;
+        state.order.push(id); state.receipts[id]=new Date().toISOString(); save(); render();
+        if(state.order.length===1) showMessage("lmfao ig there's nothing here",'Try the next🙃');
+        else if(state.order.length===2) showMessage('Daumm you consistent af😭😂');
+        else beginThird();
+      }));
+      toggle.addEventListener('click', () => setAudio(!audioOn, !audioOn && !audioStarted));
+      document.getElementById('reset').addEventListener('click', () => { localStorage.removeItem(KEY); state=empty(); sequenceRunning=false; hideScreens(); music.pause(); render(); });
+      document.getElementById('back').addEventListener('click', () => { hideScreens(); });
+      document.getElementById('revealImage').addEventListener('error', e => { e.currentTarget.style.display='none'; document.getElementById('fallback').style.display='block'; });
+      render(); if(state.complete) { boxes.forEach(b=>b.disabled=true); document.getElementById('revealScreen').classList.add('visible'); }
+    })();
+  </script>
+</body>
+</html>
